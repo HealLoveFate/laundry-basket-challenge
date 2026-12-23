@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#bfe6ff">
+<title>Laundry Basket Challenge</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Home -->
+<section id="home" class="screen">
+  <button class="sound-btn" type="button" aria-label="Toggle sound">🔊</button>
+  <h1>Laundry Basket<br>Challenge</h1>
+  <div class="art">
+    <img class="a1" src="assets/images/socks.svg" alt="">
+    <img class="a2" src="assets/images/shirt.svg" alt="">
+    <img class="hero" src="assets/images/basket.svg" alt="Laundry basket">
+    <img class="a3" src="assets/images/trousers.svg" alt="">
+    <img class="a4" src="assets/images/jacket.svg" alt="">
+    <img class="a5" src="assets/images/underwear.svg" alt="">
+  </div>
+  <div class="row">
+    <button id="startBtn" class="btn pink" type="button">START GAME</button>
+    <button id="howBtn" class="btn blue" type="button">HOW TO PLAY</button>
+  </div>
+</section>
+
+<!-- Game -->
+<main id="game" class="screen hidden">
+  <header id="hud">
+    <div class="stat"><span>TIME</span><b id="time">120</b></div>
+    <div class="stat"><span>SCORE</span><b id="score">0</b></div>
+    <div class="stat target"><span>TARGET</span><div><img id="targetImg" alt=""><b id="targetName"></b></div></div>
+    <div class="stat"><span>POWER</span><b id="powerTop">–</b></div>
+    <button class="sound-btn" type="button" aria-label="Toggle sound">🔊</button>
+  </header>
+  <div id="stage"><canvas id="canvas"></canvas></div>
+  <footer id="controls">
+    <div id="selected"><img id="selImg" alt="" class="hidden"><span id="selName">Nothing picked</span></div>
+    <div id="meterWrap">
+      <div id="hint">Tap a piece of clothing on the floor</div>
+      <div id="meter"></div>
+    </div>
+    <button id="powerBtn" type="button" disabled><span>POWER</span><b id="powerNum">1</b></button>
+  </footer>
+</main>
+
+<!-- How to play -->
+<div id="howModal" class="overlay hidden">
+  <div class="bubble" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <button id="howClose" class="close" type="button" aria-label="Close">✕</button>
+    <div class="scroll">
+      <h2 id="howTitle">HOW TO PLAY</h2>
+      <p><b>Ready to clean up the mess?</b></p>
+      <p>Clothes are scattered all over the floor, and your mission is to throw them into the moving laundry basket!</p>
+      <h3>1. Find the Right Item</h3>
+      <p>Look at the clothing icon above the basket. This is the item you need to collect.</p>
+      <h3>2. Pick Your Clothes</h3>
+      <p>Select the matching clothing item scattered on the floor.</p>
+      <h3>3. Build Up Your Power</h3>
+      <p>Press and hold the POWER button to increase your throwing strength from 1 to 10.</p>
+      <p>Release the button to throw!</p>
+      <h3>4. Aim Carefully</h3>
+      <p>The laundry basket is constantly moving. Watch its position and timing before you throw.</p>
+      <h3>5. Earn Points or Lose Points</h3>
+      <p>Throw the correct item into the basket to earn points.<br>Throw the wrong item into the basket and you’ll lose DOUBLE its points.<br>Miss the basket? No points, no penalty.</p>
+      <h3>6. Unlock Special Messages</h3>
+      <p>Reach 20, 40 and 60 points to unlock three special messages!</p>
+      <p>You only have 120 seconds.</p>
+      <p><b>Ready? Let’s do the laundry!</b></p>
+    </div>
+    <button id="howStart" class="btn pink" type="button">START GAME</button>
+  </div>
+</div>
+
+<!-- Unlock message -->
+<div id="msgModal" class="overlay hidden">
+  <div class="floaties" aria-hidden="true"></div>
+  <div class="bubble pop" role="dialog" aria-modal="true" aria-labelledby="msgTitle">
+    <h2 id="msgTitle"></h2>
+    <div class="scroll"><div id="msgText"></div></div>
+    <div id="more" class="hidden">▼ Scroll to read more</div>
+    <div class="row">
+      <button id="msgAgain" class="btn blue hidden" type="button">PLAY AGAIN</button>
+      <button id="continueBtn" class="btn pink" type="button">CONTINUE</button>
+    </div>
+  </div>
+</div>
+
+<!-- Game over -->
+<div id="overModal" class="overlay hidden">
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div class="bubble pop" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+    <h2 id="overTitle">GAME OVER</h2>
+    <div class="scroll">
+      <div id="trophy" class="trophy"></div>
+      <p class="big">Final score: <b id="finalScore">0</b></p>
+      <p>Messages unlocked: <b id="finalMsgs">0 / 3</b></p>
+      <p>Highest milestone: <b id="finalTier">None yet</b></p>
+      <p id="finalCheer"></p>
+    </div>
+    <button id="againBtn" class="btn pink" type="button">PLAY AGAIN</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
