@@ -6,7 +6,7 @@ Pure HTML, CSS and JavaScript (Canvas). No server, database, login or install.
 
 ## How it plays
 
-1. Tap the clothing item that matches **TARGET**.
+1. Tap the clothing item that matches **TARGET**. Only the type counts, the color does not: every type comes in four colors, and the target icon changes color as a trap.
 2. Hold **POWER** (or the space bar) to charge from 1 to 10. Release to throw.
 3. A dashed aim line shows the direction and path of the throw, and grows as the power rises. The basket keeps moving while the item flies, so aim a little ahead of it.
 
@@ -52,7 +52,7 @@ Edit `CONFIG` at the top of `script.js`:
 
 Basket width is `basketSize` (computer and landscape) and `basketSizePortrait` (phone held upright) in `CONFIG`, as a share of the screen width. Smaller is harder.
 
-After changing files, raise the `v=6` number in `index.html` and `script.js` so browsers load the new version. The home screen shows the version.
+After changing files, raise the `v=7` number in `index.html` and `script.js` so browsers load the new version. The home screen shows the version.
 
 ## Deploy to GitHub Pages
 
@@ -89,7 +89,7 @@ Double-click `index.html`. To test it the way a web server serves it: `python3 -
 
 ## Test results
 
-Automated in headless Chromium, served from a sub-folder like GitHub Pages. **51 of 51 checks passed.**
+Automated in headless Chromium, served from a sub-folder like GitHub Pages. **55 of 55 checks passed.**
 
 | Area | Checked |
 |---|---|

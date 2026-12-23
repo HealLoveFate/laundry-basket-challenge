@@ -52,13 +52,16 @@ I hope my presence has brought a little more fun and warmth to your 2026. Wishin
 };
 
 const TYPES = Object.keys(CONFIG.items);
+// Colours are only a trap: scoring looks at the TYPE of clothing, never its colour
+const COLOURS = 4;
+const artName = (type, colour) => colour ? `${type}-${colour}` : type;
 const $ = id => document.getElementById(id);
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ---------- images (relative paths, works on GitHub Pages) ---------- */
 const IMG = {};
-[...TYPES, ...TYPES.map(t => t + '-dirty'), 'basket', 'basket-small'].forEach(n => { IMG[n] = new Image(); IMG[n].src = `assets/images/${n}.svg?v=6`; });
+[...TYPES.flatMap(t => [...Array(COLOURS).keys()].flatMap(c => [artName(t, c), artName(t, c) + '-dirty'])), 'basket', 'basket-small'].forEach(n => { IMG[n] = new Image(); IMG[n].src = `assets/images/${n}.svg?v=7`; });
 
 /* ---------- sound ---------- */
 const Sound = {
@@ -220,13 +223,19 @@ function layoutItems(items) {
   items.forEach((it, i) => place(it, cells[i % cells.length]));
   items.sort((a, b) => a.y - b.y);
 }
+// a colour not already on the floor for this type, so the two copies differ
+function freshColour(type) {
+  const used = G.items.filter(i => i.type === type).map(i => i.colour);
+  const free = [...Array(COLOURS).keys()].filter(c => !used.includes(c));
+  return free[Math.floor(Math.random() * free.length)] || 0;
+}
 function addItem(type) {
   const size = L.itemSize();
   const cells = floorCells();
   // pick the emptiest cell
   const gap = c => Math.min(9999, ...G.items.map(i => Math.hypot(i.x - c.x, i.y - c.y)));
   cells.sort((a, b) => Math.min(gap(b), size * 1.2) - Math.min(gap(a), size * 1.2));
-  const item = { id: G.nextId++, type, born: performance.now() };
+  const item = { id: G.nextId++, type, colour: freshColour(type), born: performance.now() };
   place(item, cells[0]);
   G.items.push(item);
   G.items.sort((a, b) => a.y - b.y);
@@ -239,7 +248,8 @@ function nextTarget() {
   if (h.length >= 2 && h[h.length - 1] === h[h.length - 2]) pool = TYPES.filter(t => t !== h[h.length - 1]);
   G.target = pool[Math.floor(Math.random() * pool.length)];
   h.push(G.target);
-  $('targetImg').src = `assets/images/${G.target}.svg`;
+  G.targetColour = Math.floor(Math.random() * COLOURS);    // the icon's colour is random on purpose
+  $('targetImg').src = IMG[artName(G.target, G.targetColour)].src;
   $('targetName').textContent = CONFIG.items[G.target].label;
   bump($('targetName').closest('.stat'));
 }
@@ -321,7 +331,7 @@ function throwItem(power) {
   const v = launchVelocity(it.x, it.y, power, dir);
   G.items = G.items.filter(i => i !== it);               // leaves the floor for good
   G.selected = null;
-  G.flight = { id: it.id, type: it.type, x: it.x, y: it.y, rot: it.rot, spin: dir * rand(4, 9), vx: v.vx, vy: v.vy, floorY: it.y, scored: false };
+  G.flight = { id: it.id, type: it.type, colour: it.colour, x: it.x, y: it.y, rot: it.rot, spin: dir * rand(4, 9), vx: v.vx, vy: v.vy, floorY: it.y, scored: false };
   Sound.play('throw');
   showSelected();
 }
@@ -356,7 +366,7 @@ function updateFlight(dt) {
   if (landed || gone) {                                  // miss: no points, no penalty
     G.flight = null;
     if (landed) {
-      G.leftovers.push({ type: f.type, x: f.x, y: ground, rot: f.rot, life: 0.9 });
+      G.leftovers.push({ type: f.type, colour: f.colour, x: f.x, y: ground, rot: f.rot, life: 0.9 });
       popup('Missed!', clamp(f.x, 60, W - 60), ground - 40, '#555');
     }
     addItem(f.type);
@@ -479,7 +489,7 @@ function selectAt(x, y) {
 function showSelected() {
   const it = G.selected, img = $('selImg');
   img.classList.toggle('hidden', !it);
-  if (it) img.src = `assets/images/${it.type}.svg`;
+  if (it) img.src = IMG[artName(it.type, it.colour)].src;
   $('selName').textContent = it ? CONFIG.items[it.type].label : 'Nothing picked';
   $('powerBtn').disabled = !it || !!G.flight;
   $('hint').textContent = G.flight ? 'Flying…' : it ? 'Hold POWER, aim the line, release!' : 'Tap a piece of clothing on the floor';
@@ -524,7 +534,7 @@ function startGame() {
   G = null;
   resize();
   G = newState();
-  TYPES.forEach(type => { for (let i = 0; i < CONFIG.copiesPerItem; i++) G.items.push({ id: G.nextId++, type }); });
+  TYPES.forEach(type => { for (let i = 0; i < CONFIG.copiesPerItem; i++) G.items.push({ id: G.nextId++, type, colour: freshColour(type) }); });
   layoutItems(G.items);
   stopConfetti();
   cancelCharge();
@@ -614,7 +624,7 @@ function drawRoom() {
   ctx.fillStyle = '#ffc47e'; ctx.fillRect(sx, sy, 140, 12); ctx.strokeRect(sx, sy, 140, 12);
 }
 function drawItem(it, size, alpha = 1) {
-  const img = IMG[it.type + '-dirty'];         // everything on the floor is dirty
+  const img = IMG[artName(it.type, it.colour) + '-dirty'];         // everything on the floor is dirty
   if (!img.complete) return;
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(it.x, it.y); ctx.rotate(it.rot);
   ctx.drawImage(img, -size / 2, -size / 2, size, size);
@@ -633,7 +643,8 @@ function drawBasket() {
   const s = clamp(w * 0.5, 54, 80), cy = rim - s * 0.95;
   ctx.lineWidth = 4; ctx.strokeStyle = '#222';
   blob(b.x, cy, s * 0.62, s * 0.55, '#fff');
-  if (IMG[G.target].complete) ctx.drawImage(IMG[G.target], b.x - s * 0.42, cy - s * 0.42, s * 0.84, s * 0.84);
+  const icon = IMG[artName(G.target, G.targetColour)];
+  if (icon.complete) ctx.drawImage(icon, b.x - s * 0.42, cy - s * 0.42, s * 0.84, s * 0.84);
 }
 function draw() {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
